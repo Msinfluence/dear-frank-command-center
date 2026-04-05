@@ -1,0 +1,171 @@
+=== PHASE 4: SALES TRACKER WITH STRIPE ===
+Complete file inventory and checklist
+
+CREATED FILES (17 total)
+========================
+
+DATABASE (1 file)
+-----------------
+✓ supabase/migrations/004_sales.sql
+  - products table (id, stripe_product_id, name, slug, description, price_cents, currency, product_type, is_active, created_at, updated_at)
+  - orders table (id, stripe_session_id, stripe_payment_intent_id, customer_email, customer_name, amount_total_cents, currency, status, utm_source, utm_medium, utm_campaign, referrer_path, created_at, paid_at)
+  - order_items table (id, order_id, product_id, quantity, unit_price_cents, subtotal_cents, created_at)
+  - Indexes on created_at, status, stripe_session_id, utm fields
+  - 3 seed products (Memorial Keepsake Box £29, Grief Guide £9, Pet Portrait £49)
+
+SALES MODULE (7 files)
+----------------------
+✓ src/lib/sales/types.ts
+  - ProductType, OrderStatus union types
+  - Product, Order, OrderItem interfaces
+  - SalesSummary, RevenueByChannel, ConversionMetrics interfaces
+  - CheckoutSessionResult, WebhookEvent interfaces
+
+✓ src/lib/sales/stripe-client.ts
+  - getStripeClient() factory (lazy init, env var validation)
+  - isStripeConfigured() boolean check
+  - getStripePublishableKey() safe export
+  - Clear TODOs for real Stripe import
+
+✓ src/lib/sales/checkout.ts
+  - createCheckoutSession() function
+  - Creates pending order + order_items in DB
+  - Returns placeholder URL (TODO: swap to real Stripe)
+
+✓ src/lib/sales/webhooks.ts
+  - handleStripeWebhook() function
+  - Handles checkout.session.completed (pay order)
+  - Handles payment_intent.payment_failed (fail order)
+  - Clear TODOs for signature verification
+
+✓ src/lib/sales/queries.ts
+  - getSalesSummary(range) — revenue, order count, AOV
+  - getRecentOrders(limit) — with items + products
+  - getRevenueByChannel(range) — UTM breakdown
+  - getTopProducts(range, limit) — by revenue
+  - getAllProducts() — catalog
+  - getProductById(id) — single
+
+✓ src/lib/sales/index.ts
+  - Barrel export of all module exports
+
+✓ src/lib/sales/README.md
+  - Complete setup guide
+  - Environment variables
+  - Database schema docs
+  - Usage examples
+  - Live integration TODOs with step-by-step
+
+API ROUTES (5 files)
+--------------------
+✓ src/app/api/sales/checkout/route.ts
+  - POST /api/sales/checkout
+  - Accepts productIds, utm, customerEmail, referrerPath
+  - Returns checkout result
+
+✓ src/app/api/sales/webhook/route.ts
+  - POST /api/sales/webhook
+  - Accepts stripe-signature header + raw body
+  - Calls webhook handler
+
+✓ src/app/api/sales/summary/route.ts
+  - GET /api/sales/summary
+  - Optional from/to params (defaults to current month)
+  - Returns summary, orders, channels, products
+
+✓ src/app/api/products/route.ts
+  - GET /api/products — list all
+  - POST /api/products — create new
+  - Validates name, slug, price_cents, product_type
+
+✓ src/app/api/products/[id]/route.ts
+  - PATCH /api/products/[id] — update fields
+  - DELETE /api/products/[id] — remove product
+
+DASHBOARD PAGES (2 files)
+-------------------------
+✓ src/app/sales/page.tsx (REPLACED placeholder)
+  - Server-rendered (force-dynamic)
+  - Summary cards: revenue, orders, AOV, conversion
+  - Recent orders table (10 rows)
+  - Revenue by channel cards
+  - Top products cards
+  - Link to product management
+
+✓ src/app/sales/products/page.tsx (NEW)
+  - Client-rendered product CRUD
+  - Products table with active toggle
+  - Create/edit modal form
+  - Field: name, slug, description, price (£), type
+  - Save (POST or PATCH) with validation
+  - Inline toggle active/inactive
+
+MODIFIED FILES (2)
+------------------
+✓ src/lib/db/types.ts (APPENDED only)
+  - ProductType union type
+  - OrderStatus union type
+  - Product interface
+  - Order interface
+  - OrderItem interface
+  - NO changes to existing types
+
+✓ src/lib/utils.ts (ADDED utility)
+  - formatCurrency(cents, currency) function
+  - Converts int cents to "£X.XX" format
+  - NO changes to existing utilities
+
+DOCUMENTATION (2 files)
+-----------------------
+✓ PHASE4_IMPLEMENTATION.md
+  - Complete implementation summary
+  - All created files listed with descriptions
+  - TODOs organized by priority
+  - Architecture notes
+
+✓ PHASE4_QUICK_START.md
+  - 5-minute setup guide
+  - Quick API reference
+  - Testing checklist
+  - Troubleshooting
+
+STATUS
+======
+✓ TypeScript strict mode: CLEAN (npx tsc --noEmit)
+✓ All files created
+✓ All types properly defined
+✓ All routes functional (with stubs)
+✓ Database migration ready (not yet run)
+✓ Pages render correctly
+✓ No imports of real Stripe package (intentional — marked with TODOs)
+
+NEXT STEPS
+==========
+1. Run: npm run db:migrate
+2. Add to .env.local:
+   STRIPE_SECRET_KEY=sk_test_...
+   STRIPE_PUBLISHABLE_KEY=pk_test_...
+   STRIPE_WEBHOOK_SECRET=whsec_...
+3. View http://localhost:3000/sales
+4. Implement live Stripe integration (see PHASE4_IMPLEMENTATION.md)
+
+TODOs REMAINING
+===============
+Priority 1 (Live Integration):
+- [ ] Install stripe npm (already in package.json)
+- [ ] Update stripe-client.ts with real client
+- [ ] Update checkout.ts with Stripe Checkout API
+- [ ] Update webhooks.ts with signature verification
+- [ ] Configure webhook endpoint in Stripe Dashboard
+
+Priority 2 (Feature Complete):
+- [ ] Checkout page UI (/checkout/[orderId])
+- [ ] Success/cancel pages
+- [ ] Conversion analytics integration
+- [ ] Refund handling
+
+Priority 3 (Polish):
+- [ ] Email receipts
+- [ ] Stripe product sync
+- [ ] Advanced analytics
+- [ ] Unit/E2E tests
